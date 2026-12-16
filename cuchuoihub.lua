@@ -1,4 +1,4 @@
--- Củ Chuối Hub v21
+-- Củ Chuối Hub v22
 -- Owner: m53_
 -- Premium Key: ANHEMA3K52NVX
 
@@ -76,7 +76,6 @@ local function qNPC() if not GM then return end; local ok,p=pcall(function() for
 local function hasQ() local pg=LP:FindFirstChild("PlayerGui"); local m=pg and pg:FindFirstChild("Main"); local q=m and m:FindFirstChild("Quest"); return q and q.Visible or false end
 local function findFruitBP(n) for _,t in ipairs(LP.Backpack:GetChildren()) do if t:IsA("Tool") then local o=t:GetAttribute("OriginalName") or ""; if string.find(string.lower(o),string.lower(n),1,true) or string.find(string.lower(t.Name),string.lower(n),1,true) or (t.ToolTip and string.find(string.lower(t.ToolTip),string.lower(n),1,true)) then return t end end end end
 
--- ===== LOOPS =====
 task.spawn(function() while true do task.wait(tonumber(State.AttackDelay) or 0.12); if State.AutoFarmLevel then if hasQ() then local m=qMob(); if m then local e=findMob(m); if e then attack(e) else local s=getSpawns(m); if #s>0 then local hr=getHRP(); if hr then local b,bd=nil,math.huge; for _,sp in ipairs(s) do local d=(sp.Position-hr.Position).Magnitude; if d<bd then bd=d; b=sp end end; if b then pcall(function() hr.CFrame=b.CFrame*CFrame.new(0,30,0) end) end end end end else attack(nearest()) end else local np=qNPC(); if np then if dist(np.Position)>20 then tp(np) end; if dist(np.Position)<=20 then pcall(function() local lvl=LP:FindFirstChild("Data") and LP.Data.Level and LP.Data.Level.Value or 1; for k,q in pairs(QS or {}) do for _,qq in pairs(q) do if qq.LevelReq and qq.LevelReq<=lvl then invoke("StartQuest",tostring(k),1) end end end end) end else attack(nearest()) end end end end end)
 
 task.spawn(function() while task.wait(0.35) do
@@ -228,6 +227,14 @@ local function svStatus() local s={}; local wo=WS:FindFirstChild("_WorldOrigin")
 local function getSavedKey() local k=getgenv().CCHKey; if k then return k end; pcall(function() if isfile and isfile("CCH_key.txt") then k=readfile("CCH_key.txt"); if k and k~="" then getgenv().CCHKey=k end end end); return k end
 local function saveKey(k) getgenv().CCHKey=k; pcall(function() if writefile then writefile("CCH_key.txt",k) end end) end
 
+local function safePg(timeout)
+    local pg = LP:FindFirstChild("PlayerGui")
+    if pg then return pg end
+    local ok, res = pcall(function() return LP:WaitForChild("PlayerGui", timeout or 5) end)
+    if ok and res then return res end
+    return nil
+end
+
 -- ===== BANANA DRAWER =====
 local function drawBanana(parent, size, zIndex)
     zIndex=zIndex or 1; size=size or 100
@@ -248,7 +255,9 @@ end
 
 -- ===== KEY SCREEN =====
 local function buildKeyScreen(onSuccess)
-    local SG=Instance.new("ScreenGui"); SG.Name="CCHKey"; SG.ResetOnSpawn=false; SG.IgnoreGuiInset=true; SG.DisplayOrder=999; SG.Parent=LP:WaitForChild("PlayerGui")
+    local pg = safePg(5)
+    if not pg then warn("[CCH] Key screen: PlayerGui không tồn tại, không tạo được key screen"); return end
+    local SG=Instance.new("ScreenGui"); SG.Name="CCHKey"; SG.ResetOnSpawn=false; SG.IgnoreGuiInset=true; SG.DisplayOrder=999; SG.Parent=pg
 
     local bw=Instance.new("Frame"); bw.Size=UDim2.new(0,140,0,140); bw.Position=UDim2.new(0.5,-70,0.5,-290); bw.BackgroundTransparency=1; bw.ZIndex=50; bw.Parent=SG
     local glow=Instance.new("Frame"); glow.Size=UDim2.new(1.35,0,1.35,0); glow.Position=UDim2.new(0.5,0,0.5,0); glow.AnchorPoint=Vector2.new(0.5,0.5); glow.BackgroundColor3=Color3.fromRGB(255,240,100); glow.BackgroundTransparency=0.7; glow.BorderSizePixel=0; glow.ZIndex=50; glow.Parent=bw; Instance.new("UICorner",glow).CornerRadius=UDim.new(1,0)
@@ -261,7 +270,7 @@ local function buildKeyScreen(onSuccess)
         task.spawn(function() while sp.Parent do tw(sp,0.6,{TextTransparency=1}); task.wait(0.6); if not sp.Parent then break end; tw(sp,0.6,{TextTransparency=0}); task.wait(0.6+math.random()*2) end end)
     end
 
-    local F=Instance.new("Frame"); F.Size=UDim2.new(0,380,0,240); F.Position=UDim2.new(0.5,-190,0.5,300); F.BackgroundColor3=Color3.fromRGB(255,245,200); F.BorderSizePixel=0; F.Parent=SG; Instance.new("UICorner",F).CornerRadius=UDim.new(0,18)
+    local F=Instance.new("Frame"); F.Size=UDim2.new(0,380,0,240); F.Position=UDim2.new(0.5,-190,0.5,100); F.BackgroundColor3=Color3.fromRGB(255,245,200); F.BorderSizePixel=0; F.Parent=SG; Instance.new("UICorner",F).CornerRadius=UDim.new(0,18)
     local g1=Instance.new("UIStroke",F); g1.Color=Color3.fromRGB(230,190,60); g1.Thickness=6; g1.Transparency=0.6
     local g2=Instance.new("UIStroke",F); g2.Color=Color3.fromRGB(200,150,40); g2.Thickness=2; g2.Transparency=0.2
     local gr=Instance.new("UIGradient"); gr.Color=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(255,250,190)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(255,230,130)),ColorSequenceKeypoint.new(1,Color3.fromRGB(220,235,150))}; gr.Rotation=35; gr.Parent=F
@@ -290,7 +299,28 @@ local function buildKeyScreen(onSuccess)
             task.wait(0.5)
             tw(F,0.4,{BackgroundTransparency=1}); tw(g1,0.4,{Transparency=1}); tw(g2,0.4,{Transparency=1}); tw(bw,0.4,{Position=UDim2.new(0.5,-70,0.5,-360)})
             pcall(function() for _,c in ipairs(SG:GetDescendants()) do if c:IsA("TextLabel") then tw(c,0.4,{TextTransparency=1}) elseif c:IsA("TextBox") then tw(c,0.4,{TextTransparency=1,BackgroundTransparency=1}) elseif c:IsA("TextButton") then tw(c,0.4,{TextTransparency=1,BackgroundTransparency=1}) elseif c:IsA("Frame") and c~=bw and c~=F and c~=glow then tw(c,0.4,{BackgroundTransparency=1}) end end end)
-            task.wait(0.45); SG:Destroy(); onSuccess()
+            task.wait(0.45); SG:Destroy()
+            local ok, err2 = pcall(onSuccess)
+            if not ok then
+                warn("[CCH] Main UI failed after key: " .. tostring(err2))
+                pcall(function()
+                    local pg2 = safePg(3)
+                    if not pg2 then return end
+                    local fb = Instance.new("ScreenGui"); fb.Name="CCHKeyFail"
+                    fb.ResetOnSpawn=false; fb.IgnoreGuiInset=true; fb.DisplayOrder=1000
+                    fb.Parent = pg2
+                    local f2 = Instance.new("Frame")
+                    f2.Size=UDim2.new(0,340,0,180); f2.Position=UDim2.new(0.5,-170,0.5,-90)
+                    f2.BackgroundColor3=Color3.fromRGB(255,220,180); f2.Parent=fb
+                    Instance.new("UICorner",f2).CornerRadius=UDim.new(0,10)
+                    local t2=Instance.new("TextLabel")
+                    t2.Size=UDim2.new(1,-20,1,-20); t2.Position=UDim2.new(0,10,0,10)
+                    t2.BackgroundTransparency=1
+                    t2.Text="🍌 Key OK nhưng menu lỗi!\n\n" .. tostring(err2):sub(1,200)
+                    t2.TextColor3=Color3.fromRGB(60,30,30); t2.Font=Enum.Font.GothamBold
+                    t2.TextSize=12; t2.TextWrapped=true; t2.Parent=f2
+                end)
+            end
         else
             err.Text="❌ Key không đúng"; err.TextColor3=Color3.fromRGB(200,50,50); shake(); tw(btn,0.1,{BackgroundColor3=Color3.fromRGB(220,80,80)}); task.wait(0.2); tw(btn,0.2,{BackgroundColor3=Color3.fromRGB(190,150,50)})
         end
@@ -303,8 +333,10 @@ end
 
 -- ===== SERVER BROWSER =====
 local function openSB()
-    local old=LP.PlayerGui:FindFirstChild("CCHServerBrowser"); if old then old:Destroy() end
-    local g=Instance.new("ScreenGui"); g.Name="CCHServerBrowser"; g.ResetOnSpawn=false; g.Parent=LP:WaitForChild("PlayerGui")
+    local pg = safePg(5)
+    if not pg then return end
+    local old=pg:FindFirstChild("CCHServerBrowser"); if old then old:Destroy() end
+    local g=Instance.new("ScreenGui"); g.Name="CCHServerBrowser"; g.ResetOnSpawn=false; g.Parent=pg
     local f=Instance.new("Frame"); f.Size=UDim2.new(0,400,0,420); f.Position=UDim2.new(0.5,-200,0.5,-210); f.BackgroundColor3=Color3.fromRGB(255,245,200); f.BorderSizePixel=0; f.Parent=g; Instance.new("UICorner",f).CornerRadius=UDim.new(0,12); local s=Instance.new("UIStroke",f); s.Color=Color3.fromRGB(200,175,90); s.Thickness=2
     local t=Instance.new("TextLabel"); t.Size=UDim2.new(1,-80,0,32); t.Position=UDim2.new(0,10,0,6); t.BackgroundTransparency=1; t.Text="🍌 Server Browser"; t.TextColor3=Color3.fromRGB(60,48,18); t.Font=Enum.Font.GothamBold; t.TextSize=15; t.TextXAlignment=Enum.TextXAlignment.Left; t.Parent=f
     local rb=Instance.new("TextButton"); rb.Size=UDim2.new(0,60,0,26); rb.Position=UDim2.new(1,-96,0,8); rb.BackgroundColor3=Color3.fromRGB(180,140,40); rb.Text="Refresh"; rb.TextColor3=Color3.fromRGB(30,22,8); rb.Font=Enum.Font.GothamBold; rb.TextSize=11; rb.Parent=f; Instance.new("UICorner",rb).CornerRadius=UDim.new(0,6)
@@ -337,7 +369,9 @@ end
 -- ===== MAIN UI =====
 local function buildMainUI()
     local uiOK,uiErr=pcall(function()
-        local SG=Instance.new("ScreenGui"); SG.Name="CCHubGUI"; SG.ResetOnSpawn=false; SG.IgnoreGuiInset=true; SG.ZIndexBehavior=Enum.ZIndexBehavior.Sibling; SG.Parent=LP:WaitForChild("PlayerGui"); getgenv().CCHGui=SG
+        local pg=safePg(5)
+        if not pg then warn("[CCH] Main UI: PlayerGui không tồn tại"); return end
+        local SG=Instance.new("ScreenGui"); SG.Name="CCHubGUI"; SG.ResetOnSpawn=false; SG.IgnoreGuiInset=true; SG.ZIndexBehavior=Enum.ZIndexBehavior.Sibling; SG.Parent=pg; getgenv().CCHGui=SG
         local M=Instance.new("Frame"); M.Size=UDim2.new(0.88,0,0.82,0); M.Position=UDim2.new(0.06,0,-0.9,0); M.BackgroundColor3=Color3.fromRGB(255,245,200); M.BackgroundTransparency=1; M.BorderSizePixel=0; M.ClipsDescendants=true; M.Parent=SG; Instance.new("UICorner",M).CornerRadius=UDim.new(0,16); local ms=Instance.new("UIStroke",M); ms.Color=Color3.fromRGB(200,175,90); ms.Thickness=2
         if BG_ASSET_ID~="" then local b=Instance.new("ImageLabel"); b.Size=UDim2.new(1,0,1,0); b.BackgroundTransparency=1; b.Image="rbxassetid://"..BG_ASSET_ID; b.ScaleType=Enum.ScaleType.Crop; b.ZIndex=1; b.Parent=M
         else local b=Instance.new("Frame"); b.Size=UDim2.new(1,0,1,0); b.BorderSizePixel=0; b.ZIndex=1; b.Parent=M; local gr=Instance.new("UIGradient"); gr.Color=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(255,250,180)),ColorSequenceKeypoint.new(0.55,Color3.fromRGB(255,225,100)),ColorSequenceKeypoint.new(1,Color3.fromRGB(180,230,150))}; gr.Rotation=45; gr.Parent=b; for i=1,5 do local cl=Instance.new("Frame"); cl.Size=UDim2.new(0.18+i*0.02,0,0.08,0); cl.Position=UDim2.new(0.1+i*0.15,0,0.05+(i%2)*0.12,0); cl.BackgroundColor3=Color3.fromRGB(255,255,255); cl.BackgroundTransparency=0.25; cl.BorderSizePixel=0; cl.ZIndex=2; cl.Parent=b; Instance.new("UICorner",cl).CornerRadius=UDim.new(1,0) end end
@@ -349,7 +383,7 @@ local function buildMainUI()
         local TH,SW=44,128
         local TB=Instance.new("Frame"); TB.Size=UDim2.new(1,0,0,TH); TB.BackgroundColor3=Color3.fromRGB(60,48,18); TB.BackgroundTransparency=0.15; TB.BorderSizePixel=0; TB.ZIndex=10; TB.Parent=M
         local bnT=drawBanana(TB,36,11); bnT.Position=UDim2.new(0,4,0,4)
-        local Ti=Instance.new("TextLabel"); Ti.Size=UDim2.new(1,-100,1,0); Ti.Position=UDim2.new(0,46,0,0); Ti.BackgroundTransparency=1; Ti.Text="Củ Chuối Hub v21 | m53_"; Ti.TextColor3=Color3.fromRGB(255,240,170); Ti.Font=Enum.Font.GothamBold; Ti.TextSize=15; Ti.TextXAlignment=Enum.TextXAlignment.Left; Ti.Active=false; Ti.ZIndex=11; Ti.Parent=TB
+        local Ti=Instance.new("TextLabel"); Ti.Size=UDim2.new(1,-130,1,0); Ti.Position=UDim2.new(0,46,0,0); Ti.BackgroundTransparency=1; Ti.Text="Củ Chuối Hub v22 | m53_"; Ti.TextColor3=Color3.fromRGB(255,240,170); Ti.Font=Enum.Font.GothamBold; Ti.TextSize=15; Ti.TextXAlignment=Enum.TextXAlignment.Left; Ti.Active=false; Ti.ZIndex=11; Ti.Parent=TB
         local tg2=Instance.new("UIGradient"); tg2.Color=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(255,240,170)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(200,180,100)),ColorSequenceKeypoint.new(1,Color3.fromRGB(255,240,170))}; tg2.Parent=Ti
         task.spawn(function() while Ti.Parent do tg2.Offset=Vector2.new(-1,0); tw(tg2,3,{Offset=Vector2.new(1,0)},Enum.EasingStyle.Linear); task.wait(3) end end)
         local Mn=Instance.new("TextButton"); Mn.Size=UDim2.new(0,34,0,34); Mn.Position=UDim2.new(1,-80,0,5); Mn.BackgroundColor3=Color3.fromRGB(120,100,30); Mn.Text="—"; Mn.TextColor3=Color3.fromRGB(255,245,190); Mn.Font=Enum.Font.GothamBold; Mn.TextSize=18; Mn.ZIndex=12; Mn.Parent=TB; Instance.new("UICorner",Mn).CornerRadius=UDim.new(0,8); addHover(Mn,Color3.fromRGB(120,100,30),Color3.fromRGB(160,130,45))
@@ -370,7 +404,7 @@ local function buildMainUI()
         local function openTab(n)
             if switching then return end; switching=true
             task.spawn(function()
-                local ov=Instance.new("Frame"); ov.Size=UDim2.new(1,0,1,0); ov.BackgroundColor3=Color3.fromRGB(25,22,12); ov.BackgroundTransparency=1; ov.BorderSizePixel=0; ov.ZIndex=100; ov.Parent=Ct
+                local ov=Instance.new("Frame"); ov.Size=UDim2.new(1,-SW-14,1,-TH-16); ov.Position=UDim2.new(0,SW+6,0,TH+6); ov.BackgroundColor3=Color3.fromRGB(25,22,12); ov.BackgroundTransparency=1; ov.BorderSizePixel=0; ov.ZIndex=100; ov.Parent=M
                 tw(ov,0.08,{BackgroundTransparency=0}); task.wait(0.08)
                 for k,p in pairs(Pg) do p.Visible=(k==n) end
                 for k,b in pairs(PB) do tw(b,0.15,{BackgroundColor3=(k==n) and Color3.fromRGB(230,190,60) or Color3.fromRGB(60,48,18)}) end
@@ -509,20 +543,44 @@ local function buildMainUI()
         local sSe2=sec(pSe2,"Gameplay"); tgl(sSe2,"Auto Set Spawn","AutoSpawn")
         local sDbg=sec(pSe2,"Debug"); btn(sDbg,"Test CommF",function() local r=invoke("StartQuest","Level",1); log("Test StartQuest -> "..tostring(r)) end); btn(sDbg,"Test GetFruits",function() local r=invoke("GetFruits"); log("GetFruits: "..(type(r)=="table" and (#r.." fruit") or tostring(r))) end)
         LogLabel=Instance.new("TextLabel"); LogLabel.Size=UDim2.new(1,0,0,150); LogLabel.BackgroundColor3=Color3.fromRGB(25,20,8); LogLabel.BackgroundTransparency=0.3; LogLabel.Text="(chưa có log)"; LogLabel.TextColor3=Color3.fromRGB(200,255,180); LogLabel.Font=Enum.Font.Code; LogLabel.TextSize=11; LogLabel.TextWrapped=true; LogLabel.TextXAlignment=Enum.TextXAlignment.Left; LogLabel.TextYAlignment=Enum.TextYAlignment.Top; LogLabel.Active=false; LogLabel.Parent=sDbg; Instance.new("UICorner",LogLabel).CornerRadius=UDim.new(0,6)
-        local sAbt=sec(pSe2,"About"); local aL=Instance.new("TextLabel"); aL.Size=UDim2.new(1,0,0,40); aL.BackgroundTransparency=1; aL.Text="🍌 Củ Chuối Hub v21 | Owner: m53_\n🔐 Premium Key Active"; aL.TextColor3=Color3.fromRGB(255,240,190); aL.Font=Enum.Font.Gotham; aL.TextSize=12; aL.TextWrapped=true; aL.Parent=sAbt
+        local sAbt=sec(pSe2,"About"); local aL=Instance.new("TextLabel"); aL.Size=UDim2.new(1,0,0,40); aL.BackgroundTransparency=1; aL.Text="🍌 Củ Chuối Hub v22 | Owner: m53_\n🔐 Premium Key Active"; aL.TextColor3=Color3.fromRGB(255,240,190); aL.Font=Enum.Font.Gotham; aL.TextSize=12; aL.TextWrapped=true; aL.Parent=sAbt
 
         task.spawn(function() while task.wait(0.3) do WSf.Visible=State.WhiteScreen; WSf.BackgroundTransparency=State.WhiteScreen and 0 or 1; BSf.Visible=State.BlackScreen; BSf.BackgroundTransparency=State.BlackScreen and 0 or 1 end end)
         openTab("Farming")
         Cb.MouseButton1Click:Connect(function() if getgenv().CCHCleanup then pcall(getgenv().CCHCleanup) end end)
         task.spawn(function() task.wait(0.15); tw(M,0.55,{Position=UDim2.new(0.06,0,0.09,0),BackgroundTransparency=0.05},Enum.EasingStyle.Back); tw(Gl,0.45,{BackgroundTransparency=0.55}) end)
     end)
-    if not uiOK then warn("[CCH] UI build failed: "..tostring(uiErr)); pcall(function() local fb=Instance.new("ScreenGui"); fb.Name="CCHFallback"; fb.ResetOnSpawn=false; fb.IgnoreGuiInset=true; fb.Parent=LP:WaitForChild("PlayerGui"); local fr=Instance.new("Frame"); fr.Size=UDim2.new(0,340,0,140); fr.Position=UDim2.new(0.5,-170,0.1,0); fr.BackgroundColor3=Color3.fromRGB(255,245,200); fr.Parent=fb; Instance.new("UICorner",fr).CornerRadius=UDim.new(0,10); local lb=Instance.new("TextLabel"); lb.Size=UDim2.new(1,-20,1,-20); lb.Position=UDim2.new(0,10,0,10); lb.BackgroundTransparency=1; lb.Text="🍌 Củ Chuối Hub v21\nUI chính bị lỗi.\nF9 xem [CCH].\n\n"..tostring(uiErr):sub(1,150); lb.TextColor3=Color3.fromRGB(30,22,8); lb.Font=Enum.Font.GothamBold; lb.TextSize=12; lb.TextWrapped=true; lb.Parent=fr; getgenv().CCHGui=fb end) end
+    if not uiOK then
+        warn("[CCH] UI build failed: "..tostring(uiErr))
+        pcall(function()
+            local pg2 = safePg(3)
+            if not pg2 then return end
+            local fb=Instance.new("ScreenGui"); fb.Name="CCHFallback"; fb.ResetOnSpawn=false; fb.IgnoreGuiInset=true; fb.Parent=pg2
+            local fr=Instance.new("Frame"); fr.Size=UDim2.new(0,340,0,140); fr.Position=UDim2.new(0.5,-170,0.1,0); fr.BackgroundColor3=Color3.fromRGB(255,245,200); fr.Parent=fb; Instance.new("UICorner",fr).CornerRadius=UDim.new(0,10)
+            local lb=Instance.new("TextLabel"); lb.Size=UDim2.new(1,-20,1,-20); lb.Position=UDim2.new(0,10,0,10); lb.BackgroundTransparency=1; lb.Text="🍌 Củ Chuối Hub v22\nUI chính bị lỗi.\nF9 xem [CCH].\n\n"..tostring(uiErr):sub(1,150); lb.TextColor3=Color3.fromRGB(30,22,8); lb.Font=Enum.Font.GothamBold; lb.TextSize=12; lb.TextWrapped=true; lb.Parent=fr
+            getgenv().CCHGui=fb
+        end)
+    end
 end
 
 LP.Idled:Connect(function() if State.AutoAFK then task.spawn(function() pcall(function() VU:Button2Down(Vector2.new(0,0),WS.CurrentCamera.CFrame); task.wait(1); VU:Button2Up(Vector2.new(0,0),WS.CurrentCamera.CFrame) end) end) end end)
 
-getgenv().CCHCleanup=function() pcall(clearESP); pcall(function() if esp and esp.Parent then esp:Destroy() end end); pcall(function() local gui=getgenv().CCHGui; if gui and gui.Parent then gui:Destroy() end end); local oldSB=LP.PlayerGui:FindFirstChild("CCHServerBrowser"); if oldSB then pcall(function() oldSB:Destroy() end) end; local oldK=LP.PlayerGui:FindFirstChild("CCHKey"); if oldK then pcall(function() oldK:Destroy() end) end; getgenv().CCHLoaded=nil; getgenv().CCHGui=nil end
+getgenv().CCHCleanup=function() pcall(clearESP); pcall(function() if esp and esp.Parent then esp:Destroy() end end); pcall(function() local gui=getgenv().CCHGui; if gui and gui.Parent then gui:Destroy() end end); local pg=LP:FindFirstChild("PlayerGui"); if pg then local oldSB=pg:FindFirstChild("CCHServerBrowser"); if oldSB then pcall(function() oldSB:Destroy() end) end; local oldK=pg:FindFirstChild("CCHKey"); if oldK then pcall(function() oldK:Destroy() end) end; local oldF=pg:FindFirstChild("CCHKeyFail"); if oldF then pcall(function() oldF:Destroy() end) end end; getgenv().CCHLoaded=nil; getgenv().CCHGui=nil end
 
+-- ===== DIAGNOSTIC INIT =====
 getgenv().CCHLoaded=true
-local sk=getSavedKey()
-if sk==PREMIUM_KEY then log("Key đã lưu, mở menu..."); buildMainUI() else log("Chưa có key, hiện key screen..."); buildKeyScreen(buildMainUI) end
+print("[CCH-STAGE] Script loaded, checking key...")
+print("[CCH-STAGE] PlayerGui:", LP:FindFirstChild("PlayerGui") and "OK" or "NIL")
+print("[CCH-STAGE] CCHKey file exists:", tostring(pcall(function() return isfile and isfile("CCH_key.txt") end)))
+local sk = getSavedKey()
+print("[CCH-STAGE] getSavedKey returned:", tostring(sk), "type:", type(sk))
+print("[CCH-STAGE] Match PREMIUM_KEY:", tostring(sk == PREMIUM_KEY))
+if sk == PREMIUM_KEY then
+    print("[CCH-STAGE] → Opening main menu")
+    local ok, err = pcall(buildMainUI)
+    print("[CCH-STAGE] buildMainUI ok:", ok, "err:", tostring(err))
+else
+    print("[CCH-STAGE] → Opening key screen")
+    local ok, err = pcall(buildKeyScreen, buildMainUI)
+    print("[CCH-STAGE] buildKeyScreen ok:", ok, "err:", tostring(err))
+end
